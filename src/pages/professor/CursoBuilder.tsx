@@ -1,472 +1,249 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { useToast } from "@/hooks/use-toast";
-import { cursosService } from "@/services/cursosService";
+import React, { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import { 
-  ArrowLeft, Save, Plus, GripVertical, Settings, PlayCircle, FileText, 
-  HelpCircle, Trash2, LayoutTemplate, DollarSign, UploadCloud, MonitorPlay
-} from "lucide-react";
-
-interface BuilderModulo {
-  id: string;
-  titulo: string;
-  aulas: BuilderAula[];
-}
-
-interface BuilderAula {
-  id: string;
-  titulo: string;
-  tipo: 'video' | 'leitura' | 'quiz';
-  exigeEntrega: boolean;
-}
+  Save, 
+  Plus, 
+  Video, 
+  FileText, 
+  HelpCircle, 
+  GripVertical, 
+  Settings, 
+  Eye,
+  Trash2,
+  ChevronDown,
+  ChevronRight
+} from 'lucide-react';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Badge } from '@/components/ui/badge';
+import { useNavigate } from 'react-router-dom';
 
 export default function CursoBuilder() {
   const navigate = useNavigate();
-  const { id } = useParams();
-  const { toast } = useToast();
-
-  const [activeTab, setActiveTab] = useState<'vitrine' | 'conteudo'>('vitrine');
-
-  // Estado da Vitrine e Monetização
-  const [cursoData, setCursoData] = useState({
-    titulo: "",
-    descricao: "",
-    categoria: "Geral",
-    isGratis: true,
-    preco: 0
-  });
-
-  const [imagemCapa, setImagemCapa] = useState("https://images.unsplash.com/photo-1455390582262-044cdead27d8?w=800&q=80");
-
-  // Estado dos Módulos (Builder)
-  const [modulos, setModulos] = useState<BuilderModulo[]>([
+  const [modules, setModules] = useState([
     {
-      id: "m1",
-      titulo: "Módulo Introdutório",
-      aulas: [
-        { id: "a1", titulo: "Boas-vindas ao curso", tipo: "video", exigeEntrega: false }
+      id: 'm1',
+      title: 'Módulo 1: Introdução',
+      expanded: true,
+      lessons: [
+        { id: 'l1', title: 'Boas-vindas', type: 'video', duration: '5:00' },
+        { id: 'l2', title: 'Material de Apoio', type: 'document', duration: '10 min read' }
+      ]
+    },
+    {
+      id: 'm2',
+      title: 'Módulo 2: Fundamentos',
+      expanded: false,
+      lessons: [
+        { id: 'l3', title: 'Conceitos Básicos', type: 'video', duration: '15:20' },
+        { id: 'l4', title: 'Quiz 1', type: 'quiz', questions: 5 }
       ]
     }
   ]);
 
-  // Load existing course data if in Edit Mode
-  useEffect(() => {
-    if (id) {
-      (async () => {
-        try {
-          const curso = await cursosService.getCursoById(id);
-          if (curso) {
-            setCursoData({
-              titulo: curso.titulo,
-              descricao: curso.descricao,
-              categoria: curso.categoria,
-              isGratis: curso.isGratis,
-              preco: curso.preco || 0
-            });
-            if (curso.imagemCapa) {
-              setImagemCapa(curso.imagemCapa);
-            }
-          }
-          const modulosData = await cursosService.getModulosCurso(id);
-          if (modulosData && modulosData.length > 0) {
-            setModulos(modulosData.map(m => ({
-              id: m.id,
-              titulo: m.titulo,
-              aulas: m.aulas.map(a => ({
-                id: a.id,
-                titulo: a.titulo,
-                tipo: a.tipo,
-                exigeEntrega: !!a.exigeEntrega
-              }))
-            })));
-          }
-        } catch (err) {
-          console.error("Erro ao carregar curso:", err);
-        }
-      })();
-    }
-  }, [id]);
+  const [activeLesson, setActiveLesson] = useState<any>(null);
 
-  const addModulo = () => {
-    setModulos([
-      ...modulos, 
-      { id: `m_${Date.now()}_${Math.random()}`, titulo: "Novo Módulo", aulas: [] }
-    ]);
+  const toggleModule = (id: string) => {
+    setModules(modules.map(m => m.id === id ? { ...m, expanded: !m.expanded } : m));
   };
 
-  const removeModulo = (moduloId: string) => {
-    if (!confirm("Deseja realmente excluir este módulo e todas as suas aulas?")) return;
-    setModulos(modulos.filter(m => m.id !== moduloId));
-  };
-
-  const addAula = (moduloId: string) => {
-    setModulos(modulos.map(m => {
-      if (m.id === moduloId) {
-        return {
-          ...m,
-          aulas: [...m.aulas, { id: `a_${Date.now()}_${Math.random()}`, titulo: "Nova Aula", tipo: "video", exigeEntrega: false }]
-        };
-      }
-      return m;
-    }));
-  };
-
-  const removeAula = (moduloId: string, aulaId: string) => {
-    setModulos(modulos.map(m => {
-      if (m.id === moduloId) {
-        return { ...m, aulas: m.aulas.filter(a => a.id !== aulaId) };
-      }
-      return m;
-    }));
-  };
-
-  const handleSave = async () => {
-    if (!cursoData.titulo.trim()) {
-      toast({
-        variant: "destructive",
-        title: "Erro de validação",
-        description: "O título do curso é obrigatório."
-      });
-      return;
-    }
-
-    try {
-      const modulosMapeados = modulos.map((m, mIdx) => ({
-        id: m.id,
-        cursoId: id || "",
-        titulo: m.titulo,
-        ordem: mIdx + 1,
-        aulas: m.aulas.map((a, aIdx) => ({
-          id: a.id,
-          moduloId: m.id,
-          titulo: a.titulo,
-          duracaoMinutos: 15,
-          tipo: a.tipo,
-          ordem: aIdx + 1,
-          exigeEntrega: a.exigeEntrega
-        }))
-      }));
-
-      if (id) {
-        await cursosService.editarCurso(id, {
-          titulo: cursoData.titulo,
-          descricao: cursoData.descricao,
-          categoria: cursoData.categoria,
-          preco: cursoData.preco,
-          isGratis: cursoData.isGratis,
-          imagemCapa
-        }, modulosMapeados);
-        toast({
-          title: "Curso Atualizado!",
-          description: "As alterações do curso foram salvas com sucesso.",
-          className: "bg-emerald-650 text-white border-emerald-700"
-        });
-      } else {
-        await cursosService.criarCurso(
-          cursoData.titulo,
-          cursoData.descricao,
-          cursoData.categoria,
-          cursoData.preco,
-          imagemCapa,
-          modulosMapeados
-        );
-        toast({
-          title: "Curso Criado!",
-          description: "O novo curso foi publicado e já está disponível no catálogo.",
-          className: "bg-emerald-650 text-white border-emerald-700"
-        });
-      }
-      setTimeout(() => navigate('/professor/cursos'), 1200);
-    } catch (err) {
-      const error = err as Error;
-      toast({
-        variant: "destructive",
-        title: "Erro ao salvar curso",
-        description: error.message
-      });
+  const getIconForType = (type: string) => {
+    switch(type) {
+      case 'video': return <Video className="w-4 h-4 text-blue-500" />;
+      case 'document': return <FileText className="w-4 h-4 text-amber-500" />;
+      case 'quiz': return <HelpCircle className="w-4 h-4 text-green-500" />;
+      default: return <FileText className="w-4 h-4 text-muted-foreground" />;
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 animate-fade-in-down pb-20 text-left">
-      {/* Header Fixo */}
-      <div className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <button onClick={() => navigate(-1)} className="text-slate-400 hover:text-slate-700 p-2 rounded-full hover:bg-slate-100 transition-colors">
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-            <div>
-              <h1 className="font-bold text-slate-800 font-display">Hemera Studio</h1>
-              <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">{id ? "Editar Curso" : "Criador de Cursos"}</p>
-            </div>
-          </div>
-          <div className="flex gap-3">
-            <Button variant="outline" className="border-indigo-200 text-indigo-600 font-bold" onClick={() => navigate('/professor/cursos')}>
-              Cancelar
-            </Button>
-            <Button className="bg-indigo-600 hover:bg-indigo-700 font-bold shadow-md shadow-indigo-200" onClick={handleSave}>
-              <Save className="w-4 h-4 mr-2" /> Salvar e Publicar
-            </Button>
-          </div>
+    <div className="flex h-[calc(100vh-4rem)] bg-background">
+      {/* Sidebar - Estrutura do Curso */}
+      <div className="w-80 border-r border-border glass-island flex flex-col h-full z-10">
+        <div className="p-4 border-b border-border flex justify-between items-center bg-white/50 backdrop-blur-sm">
+          <h2 className="font-semibold font-display">Estrutura</h2>
+          <Button size="sm" variant="outline" className="h-8 rounded-full">
+            <Plus className="w-4 h-4 mr-1" />
+            Módulo
+          </Button>
         </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-6 py-8">
         
-        {/* Navegação de Abas do Studio */}
-        <div className="flex gap-2 p-1 bg-slate-200 rounded-xl max-w-sm mb-8">
-          <button 
-            onClick={() => setActiveTab('vitrine')}
-            className={`flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-bold rounded-lg transition-all ${activeTab === 'vitrine' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
-          >
-            <LayoutTemplate className="w-4 h-4" /> Vitrine e Preço
-          </button>
-          <button 
-            onClick={() => setActiveTab('conteudo')}
-            className={`flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-bold rounded-lg transition-all ${activeTab === 'conteudo' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
-          >
-            <MonitorPlay className="w-4 h-4" /> Trilha de Módulos
-          </button>
-        </div>
-
-        {/* ABA 1: VITRINE E MONETIZAÇÃO */}
-        {activeTab === 'vitrine' && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 animate-fade-in">
-            <div className="lg:col-span-2 space-y-6">
-              <div className="bg-white p-6 md:p-8 rounded-2xl border border-slate-200 shadow-sm">
-                <h2 className="text-xl font-bold text-slate-800 mb-6">Informações Básicas</h2>
-                
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-bold text-slate-700 mb-1">Título do Curso</label>
-                    <input 
-                      type="text" 
-                      value={cursoData.titulo}
-                      onChange={e => setCursoData({...cursoData, titulo: e.target.value})}
-                      placeholder="Ex: Redação Nota 1000 para o ENEM"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-550 font-medium"
-                    />
+        <ScrollArea className="flex-1">
+          <div className="p-3 space-y-3">
+            {modules.map((mod) => (
+              <div key={mod.id} className="border border-border rounded-lg bg-white/40 overflow-hidden backdrop-blur-md">
+                <div 
+                  className="flex items-center justify-between p-3 bg-white/60 cursor-pointer hover:bg-white/80 transition-colors"
+                  onClick={() => toggleModule(mod.id)}
+                >
+                  <div className="flex items-center gap-2">
+                    <GripVertical className="w-4 h-4 text-muted-foreground cursor-grab" />
+                    {mod.expanded ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
+                    <span className="font-medium text-sm">{mod.title}</span>
                   </div>
-                  
-                  <div>
-                    <label className="block text-sm font-bold text-slate-700 mb-1">Descrição</label>
-                    <textarea 
-                      value={cursoData.descricao}
-                      onChange={e => setCursoData({...cursoData, descricao: e.target.value})}
-                      placeholder="Sobre o que é este curso e o que o aluno vai aprender..."
-                      rows={4}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-550 resize-none font-medium text-slate-600"
-                    />
-                  </div>
-                  
-                  <div>
-                    <label className="block text-sm font-bold text-slate-700 mb-1">Categoria</label>
-                    <select 
-                      value={cursoData.categoria}
-                      onChange={e => setCursoData({...cursoData, categoria: e.target.value})}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-550 font-medium text-slate-700"
-                    >
-                      <option value="Geral">Geral</option>
-                      <option value="ENEM">Preparatório ENEM</option>
-                      <option value="Tecnologia">Tecnologia</option>
-                      <option value="Idiomas">Idiomas</option>
-                    </select>
-                  </div>
+                  <Button variant="ghost" size="icon" className="w-6 h-6">
+                    <Plus className="w-4 h-4" />
+                  </Button>
                 </div>
-              </div>
-            </div>
-
-            {/* Configurações Financeiras e Capa */}
-            <div className="space-y-6">
-              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm text-left">
-                <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-                  <DollarSign className="w-5 h-5 text-emerald-500" /> Monetização
-                </h2>
                 
-                <div className="flex gap-2 p-1 bg-slate-100 rounded-xl mb-4">
-                  <button 
-                    onClick={() => setCursoData({...cursoData, isGratis: true, preco: 0})}
-                    className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all ${cursoData.isGratis ? 'bg-white text-emerald-600 shadow-sm border border-emerald-100' : 'text-slate-500 hover:text-slate-700'}`}
-                  >
-                    Curso Gratuito
-                  </button>
-                  <button 
-                    onClick={() => setCursoData({...cursoData, isGratis: false})}
-                    className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all ${!cursoData.isGratis ? 'bg-white text-indigo-600 shadow-sm border border-indigo-100' : 'text-slate-500 hover:text-slate-700'}`}
-                  >
-                    Curso Pago (Premium)
-                  </button>
-                </div>
-
-                {!cursoData.isGratis && (
-                  <div className="animate-fade-in">
-                    <label className="block text-sm font-bold text-slate-700 mb-1">Definir Preço (R$)</label>
-                    <div className="relative">
-                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 font-bold">R$</span>
-                      <input 
-                        type="number" 
-                        value={cursoData.preco}
-                        onChange={e => setCursoData({...cursoData, preco: Number(e.target.value)})}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-3 outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 font-black text-slate-800 text-lg"
-                      />
-                    </div>
-                    <p className="text-[11px] text-slate-400 mt-2 font-medium">
-                      Esse valor será cobrado no catálogo. A Hemera retém uma taxa administrativa de 5% por venda.
-                    </p>
+                {mod.expanded && (
+                  <div className="p-1 space-y-1 bg-white/20">
+                    {mod.lessons.map((lesson) => (
+                      <div 
+                        key={lesson.id}
+                        onClick={() => setActiveLesson(lesson)}
+                        className={`flex items-center justify-between p-2 rounded-md cursor-pointer text-sm transition-colors ${activeLesson?.id === lesson.id ? 'bg-primary/10 text-primary' : 'hover:bg-black/5'}`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <GripVertical className="w-3 h-3 text-muted-foreground opacity-50 cursor-grab" />
+                          {getIconForType(lesson.type)}
+                          <span className="truncate max-w-[150px]">{lesson.title}</span>
+                        </div>
+                        <span className="text-xs text-muted-foreground">
+                          {lesson.duration || `${lesson.questions}Q`}
+                        </span>
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>
+            ))}
+          </div>
+        </ScrollArea>
+      </div>
 
-              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                <h2 className="text-lg font-bold text-slate-800 mb-4">Imagem de Capa</h2>
-                <div className="space-y-4">
-                  <div className="border-2 border-dashed border-slate-200 rounded-xl h-24 bg-slate-50 flex flex-col items-center justify-center text-slate-400 group">
-                    <UploadCloud className="w-6 h-6 mb-1 text-slate-400" />
-                    <span className="text-xs font-bold">Imagem de Capa Padrão</span>
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col h-full overflow-hidden bg-gradient-to-br from-background to-muted/30">
+        {/* Header (Top Bar) */}
+        <header className="h-16 border-b border-border glass-island px-6 flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-4">
+            <h1 className="text-xl font-bold font-display">Novo Curso</h1>
+            <Badge variant="outline" className="bg-amber-100 text-amber-800 border-amber-200">Rascunho</Badge>
+          </div>
+          <div className="flex items-center gap-3">
+            <Button variant="ghost" className="gap-2 text-muted-foreground hover:text-foreground">
+              <Eye className="w-4 h-4" />
+              Preview
+            </Button>
+            <Button variant="outline" className="gap-2 glass-card">
+              <Settings className="w-4 h-4" />
+              Configurações
+            </Button>
+            <Button className="gap-2 bg-gradient-to-r from-primary to-secondary text-white border-0 shadow-lg hover:opacity-90">
+              <Save className="w-4 h-4" />
+              Salvar Curso
+            </Button>
+          </div>
+        </header>
+
+        {/* Editor Area */}
+        <ScrollArea className="flex-1 p-6 md:p-8">
+          <div className="max-w-4xl mx-auto space-y-6">
+            {!activeLesson ? (
+              <Card className="glass-card border-white/40 shadow-xl overflow-hidden">
+                <CardHeader className="bg-white/40 border-b border-white/20 pb-4">
+                  <CardTitle className="text-2xl font-display">Informações do Curso</CardTitle>
+                  <p className="text-sm text-muted-foreground">Defina os detalhes principais do seu novo curso.</p>
+                </CardHeader>
+                <CardContent className="space-y-6 pt-6">
+                  <div className="space-y-2">
+                    <Label htmlFor="title" className="text-foreground font-medium">Título do Curso</Label>
+                    <Input id="title" placeholder="Ex: Introdução ao React Avançado" className="glass-island border-white/30 h-12 text-lg" />
                   </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="description" className="text-foreground font-medium">Descrição</Label>
+                    <Textarea 
+                      id="description" 
+                      placeholder="Descreva o que os alunos vão aprender..." 
+                      className="min-h-[120px] glass-island border-white/30 resize-none"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <Label htmlFor="category" className="text-foreground font-medium">Categoria</Label>
+                      <select id="category" className="w-full h-11 px-3 rounded-md border border-white/30 bg-white/50 backdrop-blur-sm text-sm focus:outline-none focus:ring-2 focus:ring-primary/50">
+                        <option>Tecnologia</option>
+                        <option>Negócios</option>
+                        <option>Design</option>
+                      </select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="level" className="text-foreground font-medium">Nível</Label>
+                      <select id="level" className="w-full h-11 px-3 rounded-md border border-white/30 bg-white/50 backdrop-blur-sm text-sm focus:outline-none focus:ring-2 focus:ring-primary/50">
+                        <option>Iniciante</option>
+                        <option>Intermediário</option>
+                        <option>Avançado</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2 pt-2">
+                    <Label className="text-foreground font-medium">Capa do Curso</Label>
+                    <div className="border-2 border-dashed border-primary/30 rounded-xl p-8 text-center bg-white/30 hover:bg-white/50 transition-colors cursor-pointer">
+                      <div className="mx-auto w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-3">
+                        <Plus className="w-6 h-6 text-primary" />
+                      </div>
+                      <p className="text-sm font-medium">Clique para fazer upload ou arraste a imagem</p>
+                      <p className="text-xs text-muted-foreground mt-1">Recomendado: 1920x1080 (16:9)</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ) : (
+              <Card className="glass-card border-white/40 shadow-xl overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
+                <CardHeader className="flex flex-row items-start justify-between bg-white/40 border-b border-white/20 pb-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-650 uppercase tracking-wider mb-1">URL da Imagem de Capa</label>
-                    <input 
-                      type="url"
-                      value={imagemCapa}
-                      onChange={e => setImagemCapa(e.target.value)}
-                      placeholder="Cole o link da imagem..."
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-indigo-500/20 font-medium"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ABA 2: CONSTRUTOR DE CONTEÚDO */}
-        {activeTab === 'conteudo' && (
-          <div className="max-w-4xl animate-fade-in text-left">
-            <div className="mb-6 flex items-center justify-between">
-              <div>
-                <h2 className="text-xl font-bold text-slate-800 font-display">Grade Curricular</h2>
-                <p className="text-slate-500 text-sm">Organize as aulas e módulos do curso. Clique no ícone do tipo de aula para alternar seu formato.</p>
-              </div>
-              <Button onClick={addModulo} className="bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl shadow-lg">
-                <Plus className="w-4 h-4 mr-2" /> Novo Módulo
-              </Button>
-            </div>
-
-            <div className="space-y-6">
-              {modulos.map((mod, index) => (
-                <div key={mod.id} className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-                  
-                  {/* Modulo Header */}
-                  <div className="bg-slate-50 border-b border-slate-200 p-4 flex items-center gap-3">
-                    <div className="p-1 text-slate-300">
-                      <GripVertical className="w-5 h-5" />
+                    <div className="flex items-center gap-2 mb-1">
+                      <Badge variant="outline" className="bg-white/50">Edição de Aula</Badge>
+                      <Badge variant="secondary" className="capitalize">{activeLesson.type}</Badge>
                     </div>
-                    <span className="font-bold text-slate-400 text-sm">Módulo {index + 1}:</span>
-                    <input 
-                      type="text" 
-                      value={mod.titulo}
-                      onChange={(e) => {
-                        const newMods = [...modulos];
-                        newMods[index].titulo = e.target.value;
-                        setModulos(newMods);
-                      }}
-                      className="bg-transparent border-none font-bold text-slate-800 outline-none flex-1 focus:ring-2 focus:ring-indigo-500/20 rounded px-1"
-                    />
-                    <button 
-                      onClick={() => removeModulo(mod.id)}
-                      className="p-2 text-slate-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50"
-                      title="Excluir Módulo"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    <CardTitle className="text-xl font-display">{activeLesson.title}</CardTitle>
+                  </div>
+                  <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10 hover:text-destructive">
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </CardHeader>
+                <CardContent className="space-y-6 pt-6">
+                  <div className="space-y-2">
+                    <Label htmlFor="lesson-title">Título da Aula</Label>
+                    <Input id="lesson-title" defaultValue={activeLesson.title} className="glass-island border-white/30" />
                   </div>
 
-                  {/* Modulo Body (Aulas) */}
-                  <div className="p-2">
-                    {mod.aulas.length === 0 ? (
-                      <div className="p-6 text-center text-slate-400 border-2 border-dashed border-slate-100 rounded-xl m-2 bg-slate-50/50">
-                        Nenhuma aula neste módulo ainda.
+                  {activeLesson.type === 'video' && (
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <Label>URL do Vídeo (YouTube, Vimeo, AWS)</Label>
+                        <Input placeholder="https://" className="glass-island border-white/30" />
                       </div>
-                    ) : (
-                      <div className="space-y-1 p-2">
-                        {mod.aulas.map((aula, aIdx) => (
-                          <div key={aula.id} className="flex items-center gap-3 p-3 bg-white border border-slate-100 hover:border-indigo-200 rounded-xl group transition-all">
-                            <GripVertical className="w-4 h-4 text-slate-300" />
-                            
-                            {/* Tipo Icon - Ciclo interativo ao clicar */}
-                            <button 
-                              type="button"
-                              onClick={() => {
-                                const newMods = [...modulos];
-                                const currentType = newMods[index].aulas[aIdx].tipo;
-                                const nextType: 'video' | 'leitura' | 'quiz' = 
-                                  currentType === 'video' ? 'leitura' :
-                                  currentType === 'leitura' ? 'quiz' : 'video';
-                                newMods[index].aulas[aIdx].tipo = nextType;
-                                setModulos(newMods);
-                              }}
-                              className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-500 flex items-center justify-center flex-shrink-0 hover:bg-indigo-100 transition-colors"
-                              title="Clique para alternar tipo de aula (Vídeo / Texto / Questionário)"
-                            >
-                              {aula.tipo === 'video' ? <PlayCircle className="w-4 h-4" /> : 
-                               aula.tipo === 'leitura' ? <FileText className="w-4 h-4" /> : 
-                               <HelpCircle className="w-4 h-4" />}
-                            </button>
-
-                            <input 
-                              type="text" 
-                              value={aula.titulo}
-                              onChange={(e) => {
-                                const newMods = [...modulos];
-                                newMods[index].aulas[aIdx].titulo = e.target.value;
-                                setModulos(newMods);
-                              }}
-                              className="bg-transparent border-none text-sm font-medium text-slate-700 outline-none flex-1 focus:bg-slate-50 rounded px-2 py-1"
-                            />
-
-                            {/* exigeEntrega Toggle */}
-                            <label className="flex items-center gap-2 cursor-pointer bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 transition-colors">
-                              <input 
-                                type="checkbox" 
-                                checked={aula.exigeEntrega}
-                                onChange={(e) => {
-                                  const newMods = [...modulos];
-                                  newMods[index].aulas[aIdx].exigeEntrega = e.target.checked;
-                                  setModulos(newMods);
-                                }}
-                                className="w-3.5 h-3.5 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500"
-                              />
-                              <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider">Exige Entrega</span>
-                            </label>
-
-                            <button 
-                              onClick={() => removeAula(mod.id, aula.id)}
-                              className="p-1.5 text-slate-300 hover:text-red-500 transition-colors rounded hover:bg-red-50"
-                              title="Excluir Aula"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        ))}
+                      <div className="aspect-video bg-black/5 rounded-xl border border-white/30 flex items-center justify-center">
+                        <div className="text-center text-muted-foreground">
+                          <Video className="w-12 h-12 mx-auto mb-2 opacity-50" />
+                          <p>Nenhum vídeo selecionado</p>
+                        </div>
                       </div>
-                    )}
-
-                    <div className="px-4 pb-4 pt-2">
-                      <Button onClick={() => addAula(mod.id)} variant="ghost" className="w-full border border-dashed border-slate-300 text-slate-500 hover:text-indigo-600 hover:border-indigo-300 hover:bg-indigo-50">
-                        <Plus className="w-4 h-4 mr-2" /> Adicionar Aula
-                      </Button>
                     </div>
-                  </div>
-                  
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+                  )}
 
+                  {activeLesson.type === 'document' && (
+                    <div className="space-y-2">
+                      <Label>Conteúdo do Documento</Label>
+                      <Textarea placeholder="Escreva o conteúdo ou cole HTML aqui..." className="min-h-[300px] glass-island border-white/30 font-mono text-sm" />
+                    </div>
+                  )}
+
+                  <div className="pt-4 flex justify-end">
+                    <Button>Atualizar Aula</Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </ScrollArea>
       </div>
     </div>
   );

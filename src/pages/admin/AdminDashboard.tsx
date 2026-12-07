@@ -1,188 +1,192 @@
-import React, { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
-import { Users, BookOpen, GraduationCap, School, Loader2, TrendingUp, Activity, Shield } from "lucide-react";
-import { Link } from "react-router-dom";
+import React from 'react';
+import { FileText, FileSpreadsheet, Shield, Activity, Users, FileCheck, Award, Zap, Settings, TrendingUp } from 'lucide-react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 
-interface AdminStats {
-  totalUsuarios: number;
-  totalTurmas: number;
-  totalAlunos: number;
-  totalCursos: number;
-}
+const topStudentsData = [
+  { name: 'Ana Silva', score: 980 },
+  { name: 'Lucas Costa', score: 940 },
+  { name: 'Beatriz Souza', score: 910 },
+  { name: 'João Pedro', score: 890 },
+  { name: 'Mariana Lima', score: 860 },
+];
 
-interface TurmaRecente {
-  id: string;
-  nome: string;
-  periodo: string;
-  ano_letivo: number;
-  professor_nome: string | null;
-}
+const governanceData = [
+  { module: 'Auth Service', status: 'Optimal', uptime: '99.9%' },
+  { module: 'Data Pipeline', status: 'Stable', uptime: '99.8%' },
+  { module: 'AI Core', status: 'Scaling', uptime: '100%' },
+  { module: 'Storage', status: 'Optimal', uptime: '99.9%' },
+];
 
 export default function AdminDashboard() {
-  const { user } = useAuth();
-  const [stats, setStats] = useState<AdminStats | null>(null);
-  const [turmasRecentes, setTurmasRecentes] = useState<TurmaRecente[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    document.title = "Painel Admin | Hemera";
-    loadData();
-  }, []);
-
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const [
-        { count: usuarios },
-        { count: turmas },
-        { count: alunos },
-        { count: cursos },
-        { data: turmasData },
-      ] = await Promise.all([
-        supabase.from("profiles").select("*", { count: "exact", head: true }),
-        supabase.from("turmas").select("*", { count: "exact", head: true }),
-        supabase.from("alunos").select("*", { count: "exact", head: true }),
-        supabase.from("cursos").select("*", { count: "exact", head: true }),
-        supabase.from("turmas").select("id, nome, periodo, ano_letivo").order("created_at", { ascending: false }).limit(6),
-      ]);
-
-      setStats({
-        totalUsuarios: usuarios ?? 0,
-        totalTurmas: turmas ?? 0,
-        totalAlunos: alunos ?? 0,
-        totalCursos: cursos ?? 0,
-      });
-
-      setTurmasRecentes((turmasData ?? []).map(t => ({
-        id: t.id,
-        nome: t.nome,
-        periodo: t.periodo,
-        ano_letivo: t.ano_letivo,
-        professor_nome: null,
-      })));
-    } catch (err) {
-      console.error("Erro ao carregar dados admin:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-[60vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-indigo-500" />
-      </div>
-    );
-  }
-
-  const statCards = [
-    { icon: Users, label: "Usuários Cadastrados", value: stats?.totalUsuarios ?? 0, color: "from-indigo-500 to-blue-600", shadow: "shadow-indigo-100" },
-    { icon: School, label: "Turmas Ativas", value: stats?.totalTurmas ?? 0, color: "from-emerald-500 to-teal-600", shadow: "shadow-emerald-100" },
-    { icon: GraduationCap, label: "Alunos Matriculados", value: stats?.totalAlunos ?? 0, color: "from-violet-500 to-purple-600", shadow: "shadow-violet-100" },
-    { icon: BookOpen, label: "Cursos Publicados", value: stats?.totalCursos ?? 0, color: "from-amber-500 to-orange-600", shadow: "shadow-amber-100" },
-  ];
-
   return (
-    <div className="max-w-7xl mx-auto px-6 pb-20 pt-8 animate-fade-in-down">
+    <div className="min-h-screen bg-slate-50 p-6 md:p-12 relative overflow-hidden font-sans">
+      <style>{`
+        @keyframes gradient-x {
+          0%, 100% {
+            background-size: 200% 200%;
+            background-position: left center;
+          }
+          50% {
+            background-size: 200% 200%;
+            background-position: right center;
+          }
+        }
+        .animate-gradient-x {
+          animation: gradient-x 15s ease infinite;
+        }
+      `}</style>
+      {/* Background Orbs for Aurora Effect */}
+      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-indigo-400/30 blur-[120px] animate-[pulse_6s_ease-in-out_infinite] pointer-events-none" />
+      <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-teal-400/20 blur-[150px] animate-[pulse_8s_ease-in-out_infinite_alternate] pointer-events-none" />
+      <div className="absolute top-[20%] right-[10%] w-[30%] h-[30%] rounded-full bg-purple-400/20 blur-[100px] animate-[pulse_7s_ease-in-out_infinite] pointer-events-none" />
 
-      {/* Header */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-slate-900 to-indigo-900 rounded-3xl p-8 mb-8 shadow-2xl">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/3" />
-        </div>
-        <div className="relative z-10">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
-              <Shield className="w-5 h-5 text-white" />
-            </div>
-            <span className="text-xs font-bold tracking-widest text-indigo-200 uppercase">Painel Administrativo</span>
+      <div className="max-w-7xl mx-auto space-y-8 relative z-10">
+        
+        {/* Executive Hero Banner */}
+        <div className="rounded-[2.5rem] bg-white/40 backdrop-blur-xl border border-white/60 p-8 shadow-glass flex flex-col md:flex-row justify-between items-center gap-6 relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-teal-500/10 opacity-50 animate-gradient-x" />
+          
+          <div className="relative z-10">
+            <h1 className="text-4xl font-extrabold text-slate-800 tracking-tight mb-2 flex items-center gap-3">
+              <Shield className="w-10 h-10 text-indigo-600" />
+              Lumenios Admin
+            </h1>
+            <p className="text-slate-600 text-lg font-medium">
+              Command Center & Governance Hub
+            </p>
           </div>
-          <h1 className="text-4xl font-bold text-white font-display mb-2">
-            Olá, {user?.user_metadata?.first_name || "Admin"}
-          </h1>
-          <p className="text-indigo-200">Visão geral do ecossistema Hemera</p>
-        </div>
-      </div>
-
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
-        {statCards.map(({ icon: Icon, label, value, color, shadow }) => (
-          <div key={label} className={`bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:-translate-y-1 transition-all ${shadow}`}>
-            <div className={`w-12 h-12 bg-gradient-to-br ${color} text-white rounded-xl flex items-center justify-center mb-4 shadow-lg`}>
-              <Icon className="w-6 h-6" />
-            </div>
-            <p className="text-3xl font-black text-slate-800">{value.toLocaleString()}</p>
-            <p className="text-sm text-slate-500 font-medium mt-1">{label}</p>
+          
+          <div className="relative z-10 flex gap-4">
+            <button className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-white/60 hover:bg-white/80 border border-white/80 text-slate-700 font-semibold shadow-sm transition-all hover:scale-105 active:scale-95">
+              <FileText className="w-5 h-5 text-red-500" />
+              PDF
+            </button>
+            <button className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-white/60 hover:bg-white/80 border border-white/80 text-slate-700 font-semibold shadow-sm transition-all hover:scale-105 active:scale-95">
+              <FileSpreadsheet className="w-5 h-5 text-green-600" />
+              Excel
+            </button>
           </div>
-        ))}
-      </div>
+        </div>
 
-      {/* Corpo */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* 4 KPIs Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {/* Active Classes */}
+          <div className="rounded-[2.5rem] bg-white/50 backdrop-blur-xl border border-white/60 p-6 shadow-glass hover:-translate-y-1 transition-transform">
+            <div className="flex justify-between items-start mb-4">
+              <div className="p-3 bg-blue-100 rounded-2xl text-blue-600">
+                <Activity className="w-6 h-6" />
+              </div>
+              <span className="text-xs font-bold px-2 py-1 bg-green-100 text-green-700 rounded-full">+12%</span>
+            </div>
+            <p className="text-slate-500 font-medium mb-1">Active Classes</p>
+            <p className="text-3xl font-black text-slate-800">142</p>
+          </div>
 
-        {/* Turmas Recentes */}
-        <div className="lg:col-span-2">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-              <Activity className="w-5 h-5 text-indigo-500" /> Turmas Recentes
+          {/* Total Students */}
+          <div className="rounded-[2.5rem] bg-white/50 backdrop-blur-xl border border-white/60 p-6 shadow-glass hover:-translate-y-1 transition-transform">
+            <div className="flex justify-between items-start mb-4">
+              <div className="p-3 bg-purple-100 rounded-2xl text-purple-600">
+                <Users className="w-6 h-6" />
+              </div>
+              <span className="text-xs font-bold px-2 py-1 bg-green-100 text-green-700 rounded-full">+5%</span>
+            </div>
+            <p className="text-slate-500 font-medium mb-1">Total Students</p>
+            <p className="text-3xl font-black text-slate-800">3,450</p>
+          </div>
+
+          {/* Generated Activities */}
+          <div className="rounded-[2.5rem] bg-white/50 backdrop-blur-xl border border-white/60 p-6 shadow-glass hover:-translate-y-1 transition-transform">
+            <div className="flex justify-between items-start mb-4">
+              <div className="p-3 bg-orange-100 rounded-2xl text-orange-600">
+                <FileCheck className="w-6 h-6" />
+              </div>
+              <span className="text-xs font-bold px-2 py-1 bg-green-100 text-green-700 rounded-full">+24%</span>
+            </div>
+            <p className="text-slate-500 font-medium mb-1">Generated Activities</p>
+            <p className="text-3xl font-black text-slate-800">12,890</p>
+          </div>
+
+          {/* Admin Credential */}
+          <div className="rounded-[2.5rem] bg-gradient-to-br from-slate-800 to-slate-900 text-white p-6 shadow-glass hover:-translate-y-1 transition-transform relative overflow-hidden">
+            <div className="absolute top-0 right-0 p-4 opacity-20">
+              <Award className="w-24 h-24" />
+            </div>
+            <div className="relative z-10">
+              <div className="p-3 bg-white/10 rounded-2xl text-yellow-400 w-fit mb-4 backdrop-blur-sm">
+                <Zap className="w-6 h-6" />
+              </div>
+              <p className="text-slate-300 font-medium mb-1">Admin Credential</p>
+              <p className="text-2xl font-black text-white">Valid • Tier 1</p>
+              <p className="text-sm text-slate-400 mt-2 font-mono">ID: ADMIN-8890</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Top Students Honor Board */}
+          <div className="lg:col-span-2 rounded-[2.5rem] bg-white/40 backdrop-blur-xl border border-white/60 p-8 shadow-glass">
+            <div className="flex justify-between items-center mb-8">
+              <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
+                <TrendingUp className="w-6 h-6 text-indigo-500" />
+                Top Students Honor Board
+              </h2>
+            </div>
+            <div className="h-[300px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={topStudentsData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                  <XAxis 
+                    dataKey="name" 
+                    axisLine={false} 
+                    tickLine={false} 
+                    tick={{ fill: '#64748b', fontSize: 14, fontWeight: 500 }} 
+                    dy={10}
+                  />
+                  <YAxis 
+                    axisLine={false} 
+                    tickLine={false} 
+                    tick={{ fill: '#64748b' }} 
+                  />
+                  <Tooltip 
+                    cursor={{ fill: 'rgba(226, 232, 240, 0.4)' }}
+                    contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1)' }}
+                  />
+                  <Bar dataKey="score" radius={[8, 8, 0, 0]}>
+                    {topStudentsData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={index === 0 ? '#6366f1' : '#94a3b8'} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          {/* Cortex Analytics & Governance Grid */}
+          <div className="rounded-[2.5rem] bg-white/40 backdrop-blur-xl border border-white/60 p-8 shadow-glass">
+            <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2 mb-6">
+              <Settings className="w-6 h-6 text-slate-600" />
+              Cortex Governance
             </h2>
-            <Link to="/professor/turmas" className="text-sm font-bold text-indigo-600 hover:underline">
-              Ver todas
-            </Link>
-          </div>
-          <div className="space-y-3">
-            {turmasRecentes.length === 0 ? (
-              <div className="py-12 text-center border border-dashed border-slate-200 rounded-2xl text-slate-400">
-                Nenhuma turma cadastrada ainda.
-              </div>
-            ) : turmasRecentes.map(t => (
-              <div key={t.id} className="bg-white rounded-2xl border border-slate-200 p-5 flex items-center justify-between hover:shadow-md transition-all">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-sm">
-                    {t.nome.charAt(0)}
-                  </div>
+            <div className="space-y-4">
+              {governanceData.map((item, idx) => (
+                <div key={idx} className="flex items-center justify-between p-4 rounded-2xl bg-white/60 border border-white/80 shadow-sm hover:shadow-md transition-shadow">
                   <div>
-                    <h4 className="font-bold text-slate-800">{t.nome}</h4>
-                    <p className="text-xs text-slate-500">{t.periodo} · {t.ano_letivo}</p>
+                    <p className="font-bold text-slate-800">{item.module}</p>
+                    <p className="text-xs text-slate-500 font-medium">{item.uptime} Uptime</p>
+                  </div>
+                  <div className={`px-3 py-1 rounded-full text-xs font-bold ${
+                    item.status === 'Optimal' ? 'bg-green-100 text-green-700' :
+                    item.status === 'Stable' ? 'bg-blue-100 text-blue-700' :
+                    'bg-purple-100 text-purple-700'
+                  }`}>
+                    {item.status}
                   </div>
                 </div>
-                <Link
-                  to={`/professor/turmas/${t.id}`}
-                  className="text-xs font-bold text-indigo-600 border border-indigo-200 px-3 py-1.5 rounded-lg hover:bg-indigo-50 transition-colors"
-                >
-                  Acessar
-                </Link>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Ações Rápidas */}
-        <div>
-          <h2 className="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-emerald-500" /> Ações Rápidas
-          </h2>
-          <div className="space-y-3">
-            {[
-              { label: "Criar Nova Turma", href: "/professor/turmas/nova", icon: School, color: "indigo" },
-              { label: "Ver Todos os Alunos", href: "/professor/turmas", icon: GraduationCap, color: "emerald" },
-              { label: "Biblioteca de Materiais", href: "/biblioteca", icon: BookOpen, color: "amber" },
-              { label: "Catálogo de Cursos (AVA)", href: "/cursos", icon: BookOpen, color: "violet" },
-            ].map(({ label, href, icon: Icon, color }) => (
-              <Link
-                key={label}
-                to={href}
-                className={`flex items-center gap-3 p-4 bg-white border border-slate-200 rounded-2xl hover:shadow-md hover:-translate-y-0.5 transition-all`}
-              >
-                <div className={`w-9 h-9 rounded-xl flex items-center justify-center bg-${color}-100 text-${color}-600`}>
-                  <Icon className="w-4 h-4" />
-                </div>
-                <span className="font-bold text-slate-700">{label}</span>
-              </Link>
-            ))}
-          </div>
-        </div>
       </div>
     </div>
   );

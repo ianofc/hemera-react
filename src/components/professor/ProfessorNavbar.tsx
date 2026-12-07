@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 const links = [
   { to: "/professor", icon: "fas fa-layer-group", label: "Painel", end: true },
   { to: "/professor/turmas", icon: "fas fa-users", label: "Turmas" },
+  { to: "/professor/alunos", icon: "fas fa-user-graduate", label: "Alunos" },
   { to: "/professor/planejamento", icon: "fas fa-compass", label: "Planejamento" },
   { to: "/professor/cursos", icon: "fas fa-graduation-cap", label: "Cursos" },
   { to: "/professor/biblioteca", icon: "fas fa-book-bookmark", label: "Biblioteca" },

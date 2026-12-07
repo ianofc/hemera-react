@@ -40,6 +40,9 @@ services:
     image: hemera_workspace-pentaia
     build: ./hemera_workspace/Hemera_OS/pentaia
     command: uvicorn fastapi_service.main:app --host 0.0.0.0 --port 8001
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
     ports:
       - "8001:8001"
     env_file: .env

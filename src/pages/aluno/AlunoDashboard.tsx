@@ -2,19 +2,55 @@ import React, { useState, useEffect } from "react";
 import { alunoService, ResumoDashboard } from "@/services/alunoService";
 import { Trophy, Star, Target, BookOpen, Clock, Activity, Award, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import confetti from "canvas-confetti";
+import * as ProgressPrimitive from "@radix-ui/react-progress";
 
 export default function AlunoDashboard() {
   const [resumo, setResumo] = useState<ResumoDashboard | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showCampeao, setShowCampeao] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
     document.title = "Meu Painel | Hemera";
     alunoService.getResumoDashboard()
-      .then(setResumo)
+      .then((data) => {
+        setResumo(data);
+        if (data && data.mediaGeral >= 9) {
+          setShowCampeao(true);
+          triggerConfetti();
+        }
+      })
       .catch(console.error)
       .finally(() => setLoading(false));
   }, []);
+
+  const triggerConfetti = () => {
+    const duration = 3 * 1000;
+    const end = Date.now() + duration;
+
+    const frame = () => {
+      confetti({
+        particleCount: 5,
+        angle: 60,
+        spread: 55,
+        origin: { x: 0 },
+        colors: ['#26ccff', '#a25afd', '#ff5e7e', '#88ff5a', '#fcff42', '#ffa62d', '#ff36ff']
+      });
+      confetti({
+        particleCount: 5,
+        angle: 120,
+        spread: 55,
+        origin: { x: 1 },
+        colors: ['#26ccff', '#a25afd', '#ff5e7e', '#88ff5a', '#fcff42', '#ffa62d', '#ff36ff']
+      });
+
+      if (Date.now() < end) {
+        requestAnimationFrame(frame);
+      }
+    };
+    frame();
+  };
 
   if (loading) {
     return (
@@ -28,6 +64,18 @@ export default function AlunoDashboard() {
 
   return (
     <div className="max-w-7xl mx-auto px-6 pb-20 pt-8 animate-fade-in-down">
+      {showCampeao && (
+        <div className="mb-8 p-4 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-2xl shadow-lg text-white flex items-center gap-4">
+          <div className="bg-white/20 p-3 rounded-full">
+            <Trophy className="w-8 h-8 text-yellow-100" />
+          </div>
+          <div>
+            <h2 className="text-2xl font-black">🎉 Zios diz: Você é Campeão! 🎉</h2>
+            <p className="text-yellow-100 font-medium">Parabéns! Sua média geral é excelente. Continue brilhando!</p>
+          </div>
+        </div>
+      )}
+
       <div className="mb-8">
         <h1 className="text-3xl font-display font-bold text-slate-800">Meu Painel</h1>
         <p className="text-slate-500">Acompanhe seu desempenho acadêmico em tempo real.</p>
@@ -60,12 +108,12 @@ export default function AlunoDashboard() {
               </div>
 
               {/* Barra de média */}
-              <div className="w-full h-3 bg-indigo-900/50 rounded-full overflow-hidden mt-4">
-                <div
-                  className="h-full bg-gradient-to-r from-yellow-400 to-yellow-300 rounded-full transition-all duration-1000"
-                  style={{ width: `${mediaPercent}%` }}
+              <ProgressPrimitive.Root className="w-full h-3 bg-indigo-900/50 rounded-full overflow-hidden mt-4 relative">
+                <ProgressPrimitive.Indicator
+                  className="h-full w-full flex-1 bg-gradient-to-r from-yellow-400 to-yellow-300 rounded-full transition-all duration-1000"
+                  style={{ transform: `translateX(-${100 - mediaPercent}%)` }}
                 />
-              </div>
+              </ProgressPrimitive.Root>
               <p className="text-right text-xs text-indigo-200 mt-2">
                 {mediaPercent.toFixed(0)}% do desempenho máximo
               </p>
@@ -156,12 +204,12 @@ export default function AlunoDashboard() {
                     <span className={`text-2xl font-black ${cor}`}>{nota.valor.toFixed(1)}</span>
                     <span className="text-sm text-slate-400">/ {nota.valorMaximo}</span>
                   </div>
-                  <div className="mt-3 w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all duration-700 ${percent >= 70 ? 'bg-emerald-500' : percent >= 50 ? 'bg-amber-500' : 'bg-red-500'}`}
-                      style={{ width: `${percent}%` }}
+                  <ProgressPrimitive.Root className="mt-3 w-full h-2 bg-slate-100 rounded-full overflow-hidden relative">
+                    <ProgressPrimitive.Indicator
+                      className={`h-full w-full flex-1 rounded-full transition-all duration-700 ${percent >= 70 ? 'bg-emerald-500' : percent >= 50 ? 'bg-amber-500' : 'bg-red-500'}`}
+                      style={{ transform: `translateX(-${100 - percent}%)` }}
                     />
-                  </div>
+                  </ProgressPrimitive.Root>
                 </div>
               );
             })}

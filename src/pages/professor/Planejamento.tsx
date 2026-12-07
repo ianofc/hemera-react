@@ -496,273 +496,297 @@ export default function Planejamento() {
           {/* ────────────────── PLANOS DE AULA TAB ────────────────── */}
           {activeTab === "planos" && (
             <div className="space-y-6">
-              <div className="flex justify-between items-center bg-slate-50/50 p-4 rounded-2xl border border-slate-100">
-                <span className="text-sm text-slate-500 font-medium">
-                  {planos.length} {planos.length === 1 ? "plano encontrado" : "planos encontrados"}
-                </span>
-                <div className="flex gap-2">
-                  <Button
-                    onClick={handleOpenCreatePlano}
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-md"
-                  >
-                    <Plus className="w-4 h-4 mr-2" /> Criar Manualmente
-                  </Button>
-                  <Dialog open={modalIAOpen} onOpenChange={setModalIAOpen}>
-                    <DialogTrigger asChild>
-                      <Button className="bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-bold shadow-md">
-                        <Sparkles className="w-4 h-4 mr-2" /> Gerar com IA
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="sm:max-w-md">
-                      <DialogHeader>
-                        <DialogTitle className="flex items-center gap-2 text-indigo-700 font-bold">
-                          <Sparkles className="w-5 h-5" /> Assistente de Planejamento (Thorth)
-                        </DialogTitle>
-                        <DialogDescription>
-                          Descreva o tema da aula. A IA analisará o perfil pedagógico da turma e montará o plano de aula estruturado.
-                        </DialogDescription>
-                      </DialogHeader>
-                      <div className="space-y-4 py-4">
+              {modalPlanoOpen ? (
+                <div className="bg-gradient-to-br from-indigo-50 via-white to-purple-50 rounded-3xl p-1 shadow-xl animate-fade-in-up">
+                  <div className="bg-white/60 backdrop-blur-2xl rounded-[23px] border border-white/50 shadow-inner overflow-hidden flex flex-col md:flex-row h-[85vh]">
+                    
+                    {/* Left/Main Content: Rich Text & Fields */}
+                    <div className="flex-1 flex flex-col overflow-y-auto p-6 md:p-8 space-y-6 custom-scrollbar">
+                      <div className="flex justify-between items-center">
+                        <div>
+                          <h2 className="text-2xl font-bold text-slate-800 font-display">
+                            {planoModalMode === "create" ? "Novo Plano de Aula" : "Editar Plano de Aula"}
+                          </h2>
+                          <p className="text-sm text-slate-500 mt-1">Preencha os detalhes e utilize a PentaIA para sugestões.</p>
+                        </div>
+                        <Button variant="ghost" onClick={() => setModalPlanoOpen(false)} className="text-slate-500 hover:text-slate-700">
+                          Voltar
+                        </Button>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label className="font-semibold text-slate-700">Tema ou Conteúdo da Aula</Label>
-                          <Textarea
-                            placeholder="Ex: Revolução Industrial com foco nos impactos sociais na Europa do século XIX..."
-                            value={temaIA}
-                            onChange={(e) => setTemaIA(e.target.value)}
-                            className="h-24 resize-none border-slate-200 rounded-xl"
+                          <Label className="font-bold text-slate-700">Título</Label>
+                          <Input value={planoTitulo} onChange={e => setPlanoTitulo(e.target.value)} className="bg-white/80 border-slate-200" placeholder="Ex: A era Vargas..." />
+                        </div>
+                        <div className="space-y-2">
+                          <Label className="font-bold text-slate-700">Código BNCC</Label>
+                          <Input value={planoHabilidades} onChange={e => setPlanoHabilidades(e.target.value)} placeholder="Ex: EM13CHS101" className="bg-white/80 border-slate-200 font-mono text-indigo-700" />
+                        </div>
+                        <div className="space-y-2">
+                          <Label className="font-bold text-slate-700">Data Prevista</Label>
+                          <Input type="date" value={planoDataPrevista} onChange={e => setPlanoDataPrevista(e.target.value)} className="bg-white/80 border-slate-200" />
+                        </div>
+                        <div className="space-y-2">
+                          <Label className="font-bold text-slate-700">Duração</Label>
+                          <Input value={planoDuracao} onChange={e => setPlanoDuracao(e.target.value)} placeholder="Ex: 2 aulas" className="bg-white/80 border-slate-200" />
+                        </div>
+                      </div>
+
+                      <div className="space-y-2 flex-1 flex flex-col min-h-[300px]">
+                        <Label className="font-bold text-slate-700">Conteúdo do Plano (Rich Text)</Label>
+                        <div className="border border-slate-200 rounded-xl overflow-hidden flex-1 flex flex-col bg-white/80 shadow-sm">
+                          {/* Toolbar */}
+                          <div className="bg-slate-50/80 border-b border-slate-200 p-2 flex gap-2 items-center">
+                            <Button type="button" variant="ghost" size="sm" className="h-8 w-8 p-0"><span className="font-bold">B</span></Button>
+                            <Button type="button" variant="ghost" size="sm" className="h-8 w-8 p-0"><span className="italic">I</span></Button>
+                            <Button type="button" variant="ghost" size="sm" className="h-8 w-8 p-0"><span className="underline">U</span></Button>
+                            <div className="w-px h-5 bg-slate-300 mx-1" />
+                            <Button type="button" variant="ghost" size="sm" className="h-8 px-2"><span className="text-xs font-bold text-indigo-600">Inserir BNCC</span></Button>
+                          </div>
+                          {/* Editor Area */}
+                          <Textarea 
+                            value={planoConteudo} 
+                            onChange={e => setPlanoConteudo(e.target.value)} 
+                            className="flex-1 resize-none border-0 focus-visible:ring-0 p-4" 
+                            placeholder="Escreva o desenvolvimento da aula aqui. Você pode usar formatação markdown." 
                           />
                         </div>
                       </div>
-                      <Button
-                        onClick={handleGerarPlanoIA}
-                        disabled={gerandoIA || !temaIA.trim() || !selectedTurma}
-                        className="w-full bg-indigo-600 hover:bg-indigo-700 font-bold"
-                      >
-                        {gerandoIA ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
-                        {gerandoIA ? "Mapeando BNCC e gerando..." : "Gerar Plano Estruturado"}
-                      </Button>
-                    </DialogContent>
-                  </Dialog>
-                </div>
-              </div>
 
-              {planos.length === 0 ? (
-                <div className="py-20 text-center bg-white border border-slate-200 rounded-3xl">
-                  <CalendarDays className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-                  <h3 className="text-lg font-bold text-slate-700">Nenhum plano encontrado</h3>
-                  <p className="text-slate-500 max-w-sm mx-auto mt-1 mb-6">
-                    Você ainda não planejou aulas para esta turma. Comece criando um plano.
-                  </p>
-                  <div className="flex justify-center gap-2">
-                    <Button variant="outline" className="border-indigo-200 text-indigo-600" onClick={handleOpenCreatePlano}>
-                      Criar Manualmente
-                    </Button>
-                    <Button variant="outline" className="border-indigo-200 text-indigo-600" onClick={() => setModalIAOpen(true)}>
-                      Gerar com IA
-                    </Button>
+                      <Button onClick={handleSavePlano} disabled={savingPlano} className="bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold w-full py-6 text-lg rounded-xl shadow-lg shadow-indigo-200/50">
+                        {savingPlano ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : <Save className="w-5 h-5 mr-2" />}
+                        Salvar Plano de Aula
+                      </Button>
+                    </div>
+
+                    {/* Right Sidebar: PentaIA */}
+                    <div className="w-full md:w-80 lg:w-96 bg-gradient-to-b from-indigo-600/5 to-purple-600/5 border-l border-white/50 p-6 flex flex-col">
+                      <div className="flex items-center gap-2 mb-6 text-indigo-700">
+                        <BrainCircuit className="w-6 h-6" />
+                        <h3 className="font-bold text-lg font-display">PentaIA</h3>
+                      </div>
+                      <div className="flex-1 overflow-y-auto space-y-4 mb-4 custom-scrollbar pr-2">
+                        <div className="bg-white/60 backdrop-blur-md rounded-xl p-4 text-sm text-slate-700 shadow-sm border border-indigo-100">
+                          Olá! Sou a PentaIA. Posso sugerir atividades, metodologias ou detalhar as habilidades BNCC para este plano. O que você precisa?
+                        </div>
+                        {planoHabilidades && (
+                          <div className="bg-gradient-to-r from-indigo-500 to-violet-500 text-white rounded-xl p-4 text-sm shadow-md animate-fade-in-up">
+                            <strong>Sugestão para {planoHabilidades}:</strong><br/>
+                            Considere usar metodologias ativas, como aprendizagem baseada em problemas (PBL), para engajar a turma. Posso gerar um roteiro de atividade se quiser!
+                            <Button variant="secondary" size="sm" className="w-full mt-3 bg-white/20 hover:bg-white/30 text-white border-0 font-semibold" onClick={() => setPlanoConteudo(prev => prev + "\n\n## Sugestão de Atividade PBL\n1. Divisão em grupos...\n2. Apresentação do problema...\n3. Resolução...")}>
+                              Adicionar ao Plano
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                      <div className="relative mt-auto">
+                        <Input placeholder="Peça ajuda à IA..." className="bg-white/80 border-indigo-200 pr-10 rounded-xl" />
+                        <Button size="icon" variant="ghost" className="absolute right-1 top-1 h-8 w-8 text-indigo-600 hover:bg-indigo-50">
+                          <Sparkles className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
                   </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {planos.map((plano) => (
-                    <Card key={plano.id} className="group hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 border-slate-200/60 overflow-hidden relative flex flex-col justify-between">
-                      <div className="absolute top-0 left-0 w-1.5 h-full bg-indigo-500"></div>
-                      <CardHeader className="pb-3">
-                        <div className="flex justify-between items-start">
-                          <div className="bg-indigo-50 text-indigo-600 text-[10px] font-bold px-2 py-1 rounded-md mb-2">
-                            {new Date(plano.data_prevista).toLocaleDateString("pt-BR")}
-                          </div>
-                          <div className="flex gap-1">
-                            <button
-                              onClick={() => handleOpenEditPlano(plano)}
-                              className="text-slate-400 hover:text-indigo-600 p-1 rounded hover:bg-slate-100 transition"
-                              title="Editar Plano"
-                            >
-                              <Pencil className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              onClick={() => handleDeletarPlano(plano.id)}
-                              className="text-slate-400 hover:text-red-500 p-1 rounded hover:bg-red-50 transition"
-                              title="Excluir Plano"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-                        <CardTitle className="text-base font-bold text-slate-800 line-clamp-2 leading-snug">
-                          {plano.titulo}
-                        </CardTitle>
-                        <CardDescription className="line-clamp-2 mt-1 text-slate-500 text-xs">
-                          {plano.objetivos || "Sem objetivos definidos."}
-                        </CardDescription>
-                      </CardHeader>
-                      <CardContent className="pt-0">
-                        <div className="flex flex-col gap-1.5 text-xs text-slate-500 border-t border-slate-100 pt-3">
-                          <div className="flex items-center gap-2">
-                            <Clock className="w-3.5 h-3.5 text-slate-400" />
-                            <span>Duração: {plano.duracao || "-"}</span>
-                          </div>
-                          {plano.habilidades_bncc && (
-                            <div className="flex items-center gap-2">
-                              <Target className="w-3.5 h-3.5 text-slate-400" />
-                              <span className="truncate">BNCC: {plano.habilidades_bncc}</span>
+                <>
+                  <div className="flex justify-between items-center bg-slate-50/50 p-4 rounded-2xl border border-slate-100">
+                    <span className="text-sm text-slate-500 font-medium">
+                      {planos.length} {planos.length === 1 ? "plano encontrado" : "planos encontrados"}
+                    </span>
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={handleOpenCreatePlano}
+                        className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-md"
+                      >
+                        <Plus className="w-4 h-4 mr-2" /> Criar Plano
+                      </Button>
+                      <Dialog open={modalIAOpen} onOpenChange={setModalIAOpen}>
+                        <DialogTrigger asChild>
+                          <Button className="bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-bold shadow-md">
+                            <Sparkles className="w-4 h-4 mr-2" /> Gerar com IA
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-md">
+                          <DialogHeader>
+                            <DialogTitle className="flex items-center gap-2 text-indigo-700 font-bold">
+                              <Sparkles className="w-5 h-5" /> Assistente de Planejamento (PentaIA)
+                            </DialogTitle>
+                            <DialogDescription>
+                              Descreva o tema da aula. A IA analisará o perfil pedagógico da turma e montará o plano de aula estruturado.
+                            </DialogDescription>
+                          </DialogHeader>
+                          <div className="space-y-4 py-4">
+                            <div className="space-y-2">
+                              <Label className="font-semibold text-slate-700">Tema ou Conteúdo da Aula</Label>
+                              <Textarea
+                                placeholder="Ex: Revolução Industrial com foco nos impactos sociais na Europa do século XIX..."
+                                value={temaIA}
+                                onChange={(e) => setTemaIA(e.target.value)}
+                                className="h-24 resize-none border-slate-200 rounded-xl"
+                              />
                             </div>
-                          )}
-                        </div>
-                        <div className="mt-4 flex gap-2">
+                          </div>
                           <Button
-                            variant="ghost"
-                            className="flex-1 text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 font-bold text-xs"
-                            onClick={() => openPlanoDetalhes(plano)}
+                            onClick={handleGerarPlanoIA}
+                            disabled={gerandoIA || !temaIA.trim() || !selectedTurma}
+                            className="w-full bg-indigo-600 hover:bg-indigo-700 font-bold"
                           >
-                            <Eye className="w-3.5 h-3.5 mr-1" /> Detalhes
+                            {gerandoIA ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
+                            {gerandoIA ? "Mapeando BNCC e gerando..." : "Gerar Plano Estruturado"}
                           </Button>
-                          <Button
-                            variant="secondary"
-                            onClick={() => handleLancarAtividadeDePlano(plano)}
-                            className="flex-1 text-xs font-bold bg-slate-100 hover:bg-slate-200"
-                          >
-                            Lançar Atividade
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              )}
-
-              {/* DETALHE MODAL */}
-              <Dialog open={modalDetalheOpen} onOpenChange={setModalDetalheOpen}>
-                <DialogContent className="sm:max-w-xl max-h-[85vh] overflow-y-auto">
-                  {selectedPlano && (
-                    <>
-                      <DialogHeader className="border-b border-slate-100 pb-4">
-                        <DialogTitle className="text-xl font-bold text-slate-800">{selectedPlano.titulo}</DialogTitle>
-                        <DialogDescription className="flex items-center gap-2 mt-1">
-                          <span className="bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded text-xs font-bold">
-                            Data: {new Date(selectedPlano.data_prevista).toLocaleDateString("pt-BR")}
-                          </span>
-                          <span className="text-slate-400 text-xs">| Duração: {selectedPlano.duracao}</span>
-                        </DialogDescription>
-                      </DialogHeader>
-
-                      <div className="space-y-4 py-4 text-sm text-slate-700">
-                        {selectedPlano.objetivos && (
-                          <div className="space-y-1 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
-                            <h4 className="font-bold text-slate-800 text-xs uppercase tracking-wider">Objetivos de Aprendizagem</h4>
-                            <p className="leading-relaxed text-slate-600">{selectedPlano.objetivos}</p>
-                          </div>
-                        )}
-                        {selectedPlano.habilidades_bncc && (
-                          <div className="space-y-1">
-                            <h4 className="font-bold text-slate-800 text-xs uppercase tracking-wider">Habilidades BNCC</h4>
-                            <p className="bg-indigo-50/50 text-indigo-700 p-2 rounded-lg font-mono text-xs font-bold inline-block">
-                              {selectedPlano.habilidades_bncc}
-                            </p>
-                          </div>
-                        )}
-                        {selectedPlano.conteudo && (
-                          <div className="space-y-1">
-                            <h4 className="font-bold text-slate-800 text-xs uppercase tracking-wider">Conteúdo Programático</h4>
-                            <p className="whitespace-pre-line leading-relaxed text-slate-600">{selectedPlano.conteudo}</p>
-                          </div>
-                        )}
-                        {selectedPlano.metodologia && (
-                          <div className="space-y-1">
-                            <h4 className="font-bold text-slate-800 text-xs uppercase tracking-wider">Metodologia / Procedimentos</h4>
-                            <p className="whitespace-pre-line leading-relaxed text-slate-600">{selectedPlano.metodologia}</p>
-                          </div>
-                        )}
-                        {selectedPlano.recursos && (
-                          <div className="space-y-1">
-                            <h4 className="font-bold text-slate-800 text-xs uppercase tracking-wider">Recursos Didáticos</h4>
-                            <p className="leading-relaxed text-slate-600">{selectedPlano.recursos}</p>
-                          </div>
-                        )}
-                        {selectedPlano.avaliacao && (
-                          <div className="space-y-1">
-                            <h4 className="font-bold text-slate-800 text-xs uppercase tracking-wider">Critérios de Avaliação</h4>
-                            <p className="leading-relaxed text-slate-600">{selectedPlano.avaliacao}</p>
-                          </div>
-                        )}
-                      </div>
-                    </>
-                  )}
-                </DialogContent>
-              </Dialog>
-
-              {/* MANUAL PLAN MODAL */}
-              <Dialog open={modalPlanoOpen} onOpenChange={setModalPlanoOpen}>
-                <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
-                  <DialogHeader>
-                    <DialogTitle className="font-bold text-slate-800">
-                      {planoModalMode === "create" ? "Criar Plano de Aula" : "Editar Plano de Aula"}
-                    </DialogTitle>
-                    <DialogDescription>
-                      Preencha as informações detalhadas sobre a aula planejada.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <div className="space-y-4 py-4 text-left">
-                    <div className="space-y-2">
-                      <Label className="font-semibold text-slate-700">Título do Plano de Aula</Label>
-                      <Input value={planoTitulo} onChange={e => setPlanoTitulo(e.target.value)} placeholder="Ex: Introdução à Função Afim" className="rounded-xl border-slate-200" />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label className="font-semibold text-slate-700">Data Prevista</Label>
-                        <Input type="date" value={planoDataPrevista} onChange={e => setPlanoDataPrevista(e.target.value)} className="rounded-xl border-slate-200" />
-                      </div>
-                      <div className="space-y-2">
-                        <Label className="font-semibold text-slate-700">Duração</Label>
-                        <Input value={planoDuracao} onChange={e => setPlanoDuracao(e.target.value)} placeholder="Ex: 2 aulas (100 min)" className="rounded-xl border-slate-200" />
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label className="font-semibold text-slate-700">Habilidades BNCC</Label>
-                        <Input value={planoHabilidades} onChange={e => setPlanoHabilidades(e.target.value)} placeholder="Ex: EM13MAT301" className="rounded-xl border-slate-200" />
-                      </div>
-                      <div className="space-y-2">
-                        <Label className="font-semibold text-slate-700">Status</Label>
-                        <select
-                          value={planoStatus}
-                          onChange={e => setPlanoStatus(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                        >
-                          <option value="Pendente">Pendente</option>
-                          <option value="Planejado">Planejado</option>
-                          <option value="Agendada">Agendada</option>
-                          <option value="Ministrada">Ministrada</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="font-semibold text-slate-700">Objetivos de Aprendizagem</Label>
-                      <Textarea value={planoObjetivos} onChange={e => setPlanoObjetivos(e.target.value)} placeholder="Objetivos do plano..." className="h-16 resize-none border-slate-200 rounded-xl" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="font-semibold text-slate-700">Conteúdo Programático</Label>
-                      <Textarea value={planoConteudo} onChange={e => setPlanoConteudo(e.target.value)} placeholder="Conteúdo..." className="h-16 resize-none border-slate-200 rounded-xl" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="font-semibold text-slate-700">Metodologia</Label>
-                      <Textarea value={planoMetodologia} onChange={e => setPlanoMetodologia(e.target.value)} placeholder="Metodologia..." className="h-16 resize-none border-slate-200 rounded-xl" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="font-semibold text-slate-700">Recursos Didáticos</Label>
-                      <Input value={planoRecursos} onChange={e => setPlanoRecursos(e.target.value)} placeholder="Ex: Projetor, quadro, material impresso" className="rounded-xl border-slate-200" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="font-semibold text-slate-700">Avaliação</Label>
-                      <Textarea value={planoAvaliacao} onChange={e => setPlanoAvaliacao(e.target.value)} placeholder="Critérios de avaliação..." className="h-16 resize-none border-slate-200 rounded-xl" />
+                        </DialogContent>
+                      </Dialog>
                     </div>
                   </div>
-                  <Button onClick={handleSavePlano} disabled={savingPlano} className="w-full bg-indigo-600 hover:bg-indigo-700 font-bold">
-                    {savingPlano ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
-                    {planoModalMode === "create" ? "Criar Plano" : "Salvar Alterações"}
-                  </Button>
-                </DialogContent>
-              </Dialog>
+
+                  {planos.length === 0 ? (
+                    <div className="py-20 text-center bg-white border border-slate-200 rounded-3xl">
+                      <CalendarDays className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+                      <h3 className="text-lg font-bold text-slate-700">Nenhum plano encontrado</h3>
+                      <p className="text-slate-500 max-w-sm mx-auto mt-1 mb-6">
+                        Você ainda não planejou aulas para esta turma. Comece criando um plano.
+                      </p>
+                      <div className="flex justify-center gap-2">
+                        <Button variant="outline" className="border-indigo-200 text-indigo-600" onClick={handleOpenCreatePlano}>
+                          Criar Plano
+                        </Button>
+                        <Button variant="outline" className="border-indigo-200 text-indigo-600" onClick={() => setModalIAOpen(true)}>
+                          Gerar com IA
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {planos.map((plano) => (
+                        <Card key={plano.id} className="group hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 border-slate-200/60 overflow-hidden relative flex flex-col justify-between">
+                          <div className="absolute top-0 left-0 w-1.5 h-full bg-indigo-500"></div>
+                          <CardHeader className="pb-3">
+                            <div className="flex justify-between items-start">
+                              <div className="bg-indigo-50 text-indigo-600 text-[10px] font-bold px-2 py-1 rounded-md mb-2">
+                                {new Date(plano.data_prevista).toLocaleDateString("pt-BR")}
+                              </div>
+                              <div className="flex gap-1">
+                                <button
+                                  onClick={() => handleOpenEditPlano(plano)}
+                                  className="text-slate-400 hover:text-indigo-600 p-1 rounded hover:bg-slate-100 transition"
+                                  title="Editar Plano"
+                                >
+                                  <Pencil className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  onClick={() => handleDeletarPlano(plano.id)}
+                                  className="text-slate-400 hover:text-red-500 p-1 rounded hover:bg-red-50 transition"
+                                  title="Excluir Plano"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+                            <CardTitle className="text-base font-bold text-slate-800 line-clamp-2 leading-snug">
+                              {plano.titulo}
+                            </CardTitle>
+                            <CardDescription className="line-clamp-2 mt-1 text-slate-500 text-xs">
+                              {plano.objetivos || "Sem objetivos definidos."}
+                            </CardDescription>
+                          </CardHeader>
+                          <CardContent className="pt-0">
+                            <div className="flex flex-col gap-1.5 text-xs text-slate-500 border-t border-slate-100 pt-3">
+                              <div className="flex items-center gap-2">
+                                <Clock className="w-3.5 h-3.5 text-slate-400" />
+                                <span>Duração: {plano.duracao || "-"}</span>
+                              </div>
+                              {plano.habilidades_bncc && (
+                                <div className="flex items-center gap-2">
+                                  <Target className="w-3.5 h-3.5 text-slate-400" />
+                                  <span className="truncate">BNCC: {plano.habilidades_bncc}</span>
+                                </div>
+                              )}
+                            </div>
+                            <div className="mt-4 flex gap-2">
+                              <Button
+                                variant="ghost"
+                                className="flex-1 text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 font-bold text-xs"
+                                onClick={() => openPlanoDetalhes(plano)}
+                              >
+                                <Eye className="w-3.5 h-3.5 mr-1" /> Detalhes
+                              </Button>
+                              <Button
+                                variant="secondary"
+                                onClick={() => handleLancarAtividadeDePlano(plano)}
+                                className="flex-1 text-xs font-bold bg-slate-100 hover:bg-slate-200"
+                              >
+                                Lançar Atividade
+                              </Button>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* DETALHE MODAL */}
+                  <Dialog open={modalDetalheOpen} onOpenChange={setModalDetalheOpen}>
+                    <DialogContent className="sm:max-w-xl max-h-[85vh] overflow-y-auto">
+                      {selectedPlano && (
+                        <>
+                          <DialogHeader className="border-b border-slate-100 pb-4">
+                            <DialogTitle className="text-xl font-bold text-slate-800">{selectedPlano.titulo}</DialogTitle>
+                            <DialogDescription className="flex items-center gap-2 mt-1">
+                              <span className="bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded text-xs font-bold">
+                                Data: {new Date(selectedPlano.data_prevista).toLocaleDateString("pt-BR")}
+                              </span>
+                              <span className="text-slate-400 text-xs">| Duração: {selectedPlano.duracao}</span>
+                            </DialogDescription>
+                          </DialogHeader>
+
+                          <div className="space-y-4 py-4 text-sm text-slate-700">
+                            {selectedPlano.objetivos && (
+                              <div className="space-y-1 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                                <h4 className="font-bold text-slate-800 text-xs uppercase tracking-wider">Objetivos de Aprendizagem</h4>
+                                <p className="leading-relaxed text-slate-600">{selectedPlano.objetivos}</p>
+                              </div>
+                            )}
+                            {selectedPlano.habilidades_bncc && (
+                              <div className="space-y-1">
+                                <h4 className="font-bold text-slate-800 text-xs uppercase tracking-wider">Habilidades BNCC</h4>
+                                <p className="bg-indigo-50/50 text-indigo-700 p-2 rounded-lg font-mono text-xs font-bold inline-block">
+                                  {selectedPlano.habilidades_bncc}
+                                </p>
+                              </div>
+                            )}
+                            {selectedPlano.conteudo && (
+                              <div className="space-y-1">
+                                <h4 className="font-bold text-slate-800 text-xs uppercase tracking-wider">Conteúdo Programático</h4>
+                                <p className="whitespace-pre-line leading-relaxed text-slate-600">{selectedPlano.conteudo}</p>
+                              </div>
+                            )}
+                            {selectedPlano.metodologia && (
+                              <div className="space-y-1">
+                                <h4 className="font-bold text-slate-800 text-xs uppercase tracking-wider">Metodologia / Procedimentos</h4>
+                                <p className="whitespace-pre-line leading-relaxed text-slate-600">{selectedPlano.metodologia}</p>
+                              </div>
+                            )}
+                            {selectedPlano.recursos && (
+                              <div className="space-y-1">
+                                <h4 className="font-bold text-slate-800 text-xs uppercase tracking-wider">Recursos Didáticos</h4>
+                                <p className="leading-relaxed text-slate-600">{selectedPlano.recursos}</p>
+                              </div>
+                            )}
+                            {selectedPlano.avaliacao && (
+                              <div className="space-y-1">
+                                <h4 className="font-bold text-slate-800 text-xs uppercase tracking-wider">Critérios de Avaliação</h4>
+                                <p className="leading-relaxed text-slate-600">{selectedPlano.avaliacao}</p>
+                              </div>
+                            )}
+                          </div>
+                        </>
+                      )}
+                    </DialogContent>
+                  </Dialog>
+                </>
+              )}
             </div>
           )}
 

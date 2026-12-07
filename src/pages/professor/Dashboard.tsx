@@ -281,36 +281,52 @@ export default function Dashboard() {
         <div className="lg:col-span-2 space-y-6">
           
           {/* QUICK ACTIONS GRID */}
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-            <Link to="/professor/turmas/nova" className="p-5 bg-white hover:bg-slate-50 rounded-2xl border border-slate-200 hover:border-indigo-200 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group min-h-[120px]">
-              <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><Plus className="w-5 h-5" /></div>
-              <div className="flex items-center justify-between mt-4">
-                <span className="font-bold text-slate-800 text-xs sm:text-sm">Nova Turma</span>
-                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-1 transition-transform" />
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <Link to="/professor/turmas" className="p-4 bg-white/80 hover:bg-white rounded-2xl border border-slate-200/70 hover:border-indigo-300 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group min-h-[110px]">
+              <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><Plus className="w-4 h-4" /></div>
+              <div className="mt-3">
+                <span className="font-bold text-slate-800 text-xs block">Turmas</span>
+                <span className="text-[10px] text-slate-400">Minhas salas</span>
               </div>
             </Link>
 
-            <Link to="/professor/planejamento" className="p-5 bg-white hover:bg-slate-50 rounded-2xl border border-slate-200 hover:border-purple-200 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group min-h-[120px]">
-              <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center"><FileText className="w-5 h-5" /></div>
-              <div className="flex items-center justify-between mt-4">
-                <span className="font-bold text-slate-800 text-xs sm:text-sm">Plano de Aula</span>
-                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-1 transition-transform" />
+            <Link to="/professor/alunos" className="p-4 bg-white/80 hover:bg-white rounded-2xl border border-slate-200/70 hover:border-emerald-300 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group min-h-[110px]">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><User className="w-4 h-4" /></div>
+              <div className="mt-3">
+                <span className="font-bold text-slate-800 text-xs block">Alunos</span>
+                <span className="text-[10px] text-slate-400">Fichas & Zios</span>
               </div>
             </Link>
 
-            <Link to="/professor/ia/prova" className="p-5 bg-white hover:bg-slate-50 rounded-2xl border border-slate-200 hover:border-pink-200 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group min-h-[120px]">
-              <div className="w-10 h-10 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center"><Sparkles className="w-5 h-5" /></div>
-              <div className="flex items-center justify-between mt-4">
-                <span className="font-bold text-slate-800 text-xs sm:text-sm">Gerador Provas IA</span>
-                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-1 transition-transform" />
+            <Link to="/professor/planejamento" className="p-4 bg-white/80 hover:bg-white rounded-2xl border border-slate-200/70 hover:border-purple-300 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group min-h-[110px]">
+              <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center"><FileText className="w-4 h-4" /></div>
+              <div className="mt-3">
+                <span className="font-bold text-slate-800 text-xs block">Planejamento</span>
+                <span className="text-[10px] text-slate-400">Aulas BNCC</span>
               </div>
             </Link>
 
-            <Link to="/professor/biblioteca" className="p-5 bg-white hover:bg-slate-50 rounded-2xl border border-slate-200 hover:border-blue-200 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group min-h-[120px]">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"><BookOpen className="w-5 h-5" /></div>
-              <div className="flex items-center justify-between mt-4">
-                <span className="font-bold text-slate-800 text-xs sm:text-sm">Biblioteca Digital</span>
-                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-1 transition-transform" />
+            <Link to="/professor/thorth" className="p-4 bg-gradient-to-br from-purple-50/80 to-indigo-50/80 hover:bg-white rounded-2xl border border-purple-200 hover:border-purple-400 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group min-h-[110px]">
+              <div className="w-9 h-9 rounded-xl bg-purple-600 text-white flex items-center justify-center shadow-md"><Sparkles className="w-4 h-4" /></div>
+              <div className="mt-3">
+                <span className="font-bold text-purple-900 text-xs block">Thorth</span>
+                <span className="text-[10px] text-purple-600">Zios AI Chat</span>
+              </div>
+            </Link>
+
+            <Link to="/professor/polis" className="p-4 bg-white/80 hover:bg-white rounded-2xl border border-slate-200/70 hover:border-amber-300 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group min-h-[110px]">
+              <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><BookOpen className="w-4 h-4" /></div>
+              <div className="mt-3">
+                <span className="font-bold text-slate-800 text-xs block">Polis</span>
+                <span className="text-[10px] text-slate-400">Ágora / Debates</span>
+              </div>
+            </Link>
+
+            <Link to="/professor/telao" className="p-4 bg-white/80 hover:bg-white rounded-2xl border border-slate-200/70 hover:border-rose-300 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group min-h-[110px]">
+              <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><ChevronRight className="w-4 h-4" /></div>
+              <div className="mt-3">
+                <span className="font-bold text-slate-800 text-xs block">Telão</span>
+                <span className="text-[10px] text-slate-400">Gamificação</span>
               </div>
             </Link>
           </div>

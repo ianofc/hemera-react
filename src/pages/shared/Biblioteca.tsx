@@ -875,10 +875,23 @@ export default function Biblioteca() {
                     {getSourceBadge(book.source)}
                   </div>
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/40 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-end justify-center pb-6 z-30">
-                    <span className="px-4 py-2.5 bg-indigo-600 text-white rounded-full font-bold text-xs shadow-xl flex items-center gap-2 border border-indigo-400/20 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
-                      <BookOpen className="w-3.5 h-3.5" /> Acessar Livro
-                    </span>
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/40 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-end justify-center pb-6 z-30 gap-2">
+                    <button 
+                      onClick={(e) => { e.stopPropagation(); handleOpenBook(book); }}
+                      className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-full font-bold text-xs shadow-xl flex items-center gap-2 border border-indigo-400/20 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300"
+                    >
+                      <BookOpen className="w-3.5 h-3.5" /> Ler
+                    </button>
+                    <button 
+                      onClick={(e) => { e.stopPropagation(); toggleReservation(book.id); }}
+                      className={`px-4 py-2.5 rounded-full font-bold text-xs shadow-xl flex items-center gap-2 border transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 ${
+                        reservations[book.id] 
+                          ? "bg-rose-600 hover:bg-rose-500 text-white border-rose-400/20" 
+                          : "bg-white/20 hover:bg-white/30 backdrop-blur-md text-white border-white/30"
+                      }`}
+                    >
+                      <Bookmark className="w-3.5 h-3.5" /> {reservations[book.id] ? "Salvo" : "Salvar"}
+                    </button>
                   </div>
                 </div>
                 
@@ -953,7 +966,7 @@ export default function Biblioteca() {
                       : "bg-emerald-600 hover:bg-emerald-500"
                   }`}
                 >
-                  <Bookmark className="w-4 h-4" /> {reservations[readingBook.id] ? "Devolver Reserva" : "Reservar Livro"}
+                  <Bookmark className="w-4 h-4" /> {reservations[readingBook.id] ? "Remover" : "Salvar"}
                 </button>
 
                 {/* Tela Cheia */}
@@ -1071,7 +1084,7 @@ export default function Biblioteca() {
                             : "bg-emerald-600 hover:bg-emerald-500"
                         }`}
                       >
-                        <Bookmark className="w-4 h-4" /> {reservations[readingBook.id] ? "Devolver Reserva" : "Reservar Livro"}
+                        <Bookmark className="w-4 h-4" /> {reservations[readingBook.id] ? "Remover" : "Salvar"}
                       </button>
                     </div>
                   </div>

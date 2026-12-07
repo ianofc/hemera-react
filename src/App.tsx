@@ -12,6 +12,7 @@ import ProfessorLayout from "./layouts/ProfessorLayout";
 import AlunoLayout from "./layouts/AlunoLayout";
 import AdminLayout from "./layouts/AdminLayout";
 import Dashboard from "./pages/professor/Dashboard";
+import ProfessorDashboard from "./pages/professor/ProfessorDashboard";
 import IntelligenceDashboard from "./pages/professor/IntelligenceDashboard";
 import Turmas from "./pages/professor/Turmas";
 import TurmaForm from "./pages/professor/TurmaForm";
@@ -37,6 +38,8 @@ import AdminIntegracoes from "./pages/admin/AdminIntegracoes";
 import Polis from "./pages/shared/Polis";
 import Thorth from "./pages/shared/Thorth";
 import PentaIADashboard from "./pages/admin/PentaIADashboard";
+import Telao from "./pages/professor/Telao";
+import Alunos from "./pages/professor/Alunos";
 
 const RoleBasedRedirect = ({ to }: { to: "cursos" | "biblioteca" }) => {
   const { user, loading } = useAuth();
@@ -63,8 +66,11 @@ const App = () => (
             {/* Hub Hemera unificado - navegação direta para perfis */}
             <Route path="/professor" element={<ProfessorLayout />}>
               <Route index element={<Dashboard />} />
+              <Route path="new-dashboard" element={<ProfessorDashboard />} />
+              <Route path="telao" element={<Telao />} />
               <Route path="intelligence" element={<IntelligenceDashboard />} />
               <Route path="turmas" element={<Turmas />} />
+              <Route path="alunos" element={<Alunos />} />
               <Route path="turmas/nova" element={<TurmaForm />} />
               <Route path="turmas/:id" element={<TurmaDetalhe />} />
               <Route path="turmas/:id/editar" element={<TurmaForm />} />

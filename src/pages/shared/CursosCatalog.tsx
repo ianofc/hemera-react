@@ -1,232 +1,191 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { cursosService, Curso } from "@/services/cursosService";
-import { Search, GraduationCap, PlayCircle, Star, Users, User, Clock, Award, Loader2, Edit, Trash2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import React, { useState } from 'react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Search, Play, Star, Clock, BookOpen, ChevronRight, Filter } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 interface CursosCatalogProps {
   basePath?: string;
-  accent?: "primary" | "secondary" | "accent";
+  accent?: string;
 }
 
-export default function CursosCatalog({ basePath = "/aluno/cursos", accent = "primary" }: CursosCatalogProps) {
-  const [cursos, setCursos] = useState<Curso[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"explorar" | "meus">("explorar");
-  const [searchQuery, setSearchQuery] = useState("");
+const mockCategories = [
+  {
+    id: 1,
+    title: 'Continuar Assistindo',
+    courses: [
+      { id: '101', title: 'Fundamentos de IA', progress: 65, duration: '2h 15m', rating: 4.8, image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=400&h=250' },
+      { id: '102', title: 'Liderança do Futuro', progress: 30, duration: '4h', rating: 4.9, image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&q=80&w=400&h=250' }
+    ]
+  },
+  {
+    id: 2,
+    title: 'Em Alta (Trending)',
+    courses: [
+      { id: '201', title: 'Comunicação Efetiva', progress: 0, duration: '1h 30m', rating: 4.7, image: 'https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&q=80&w=400&h=250' },
+      { id: '202', title: 'Pensamento Crítico', progress: 0, duration: '3h 45m', rating: 4.6, image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=400&h=250' },
+      { id: '203', title: 'Gestão de Tempo', progress: 0, duration: '2h', rating: 4.8, image: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&q=80&w=400&h=250' },
+      { id: '204', title: 'Resolução de Conflitos', progress: 0, duration: '5h', rating: 4.5, image: 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&q=80&w=400&h=250' }
+    ]
+  },
+  {
+    id: 3,
+    title: 'Lançamentos',
+    courses: [
+      { id: '301', title: 'Design Thinking', progress: 0, duration: '3h 10m', rating: 4.9, image: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&q=80&w=400&h=250' },
+      { id: '302', title: 'Inovação Aberta', progress: 0, duration: '4h 20m', rating: 4.7, image: 'https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&q=80&w=400&h=250' },
+      { id: '303', title: 'Metodologias Ágeis', progress: 0, duration: '2h 50m', rating: 4.8, image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&q=80&w=400&h=250' }
+    ]
+  }
+];
+
+export default function CursosCatalog({ basePath = "/cursos", accent = "primary" }: CursosCatalogProps) {
+  const [searchTerm, setSearchTerm] = useState('');
   const navigate = useNavigate();
 
-  // Cores dinâmicas baseadas no accent (Aluno=primary, Prof=secondary)
-  const theme = {
-    gradient: accent === 'primary' ? 'from-blue-600 to-indigo-600' : 'from-indigo-600 to-purple-600',
-    text: accent === 'primary' ? 'text-blue-600' : 'text-indigo-600',
-    bgBadge: accent === 'primary' ? 'bg-blue-100 text-blue-700' : 'bg-indigo-100 text-indigo-700',
-    button: accent === 'primary' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-indigo-600 hover:bg-indigo-700',
-  };
-
-  useEffect(() => {
-    loadCatalog();
-  }, []);
-
-  const loadCatalog = async () => {
-    try {
-      const data = await cursosService.getCatalogo();
-      setCursos(data);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Filtros provisórios: No "Meus Cursos", simulamos que ele tem o 'c2'
-  const filteredCursos = cursos.filter(c => {
-    const matchesSearch = c.titulo.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                          c.categoria.toLowerCase().includes(searchQuery.toLowerCase());
-    
-    if (activeTab === "meus") {
-      // Simula que ele só está matriculado no c2
-      return matchesSearch && c.id === "c2"; 
-    }
-    return matchesSearch;
-  });
-
   return (
-    <div className="max-w-7xl mx-auto px-6 pb-20 pt-8 animate-fade-in-down">
-      
-      {/* HEADER BANNER */}
-      <div className={`relative rounded-3xl overflow-hidden bg-slate-900 shadow-2xl p-8 md:p-12 mb-10 min-h-[280px] flex flex-col justify-center`}>
-        <div className={`absolute top-0 right-0 w-[600px] h-[600px] bg-gradient-to-b ${theme.gradient} opacity-20 rounded-full blur-[80px] -translate-y-1/2 translate-x-1/3`}></div>
+    <div className="min-h-screen bg-background pb-20 overflow-hidden">
+      {/* Hero Section - Destaque */}
+      <div className="relative w-full h-[50vh] md:h-[60vh] rounded-b-3xl glass-card overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-transparent z-10" />
+        <img 
+          src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&q=80&w=1920&h=1080" 
+          alt="Destaque" 
+          className="absolute inset-0 w-full h-full object-cover"
+        />
         
-        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-          <div className="max-w-2xl space-y-4">
-            <div className="flex gap-2 mb-2">
-              <span className="px-3 py-1 text-[10px] font-bold tracking-widest text-emerald-300 uppercase border rounded-full bg-emerald-900/30 border-emerald-500/30 backdrop-blur-md flex items-center gap-1">
-                <Award className="w-3 h-3" /> Certificados Oficiais
-              </span>
-            </div>
-            <h1 className="text-4xl md:text-5xl font-bold text-white font-display">
-              Hemera <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-purple-300">Academy</span>
-            </h1>
-            <p className="text-lg text-slate-300 font-light max-w-xl">
-              Desenvolva novas habilidades com cursos focados no seu futuro. Acesse conteúdos gratuitos ou Premium criados por especialistas.
-            </p>
-          </div>
-
-          <div className="w-full md:w-[350px]">
-            <div className="relative flex items-center h-14 bg-white/10 backdrop-blur-md rounded-2xl ring-1 ring-white/20 px-2 overflow-hidden focus-within:ring-white/50 focus-within:bg-white/20 transition-all">
-              <Search className="w-5 h-5 text-slate-300 ml-3" />
-              <input 
-                type="text" 
-                placeholder="Buscar cursos..." 
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                className="w-full bg-transparent text-white placeholder-slate-400 px-3 outline-none"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* TABS E AÇÕES */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 border-b border-slate-200 pb-4">
-        <div className="flex gap-4">
-          <button 
-            onClick={() => setActiveTab("explorar")}
-            className={`pb-2 px-2 font-bold text-lg transition-all border-b-2 ${activeTab === "explorar" ? `border-slate-800 text-slate-800` : `border-transparent text-slate-400 hover:text-slate-600`}`}
-          >
-            Explorar Catálogo
-          </button>
-          <button 
-            onClick={() => setActiveTab("meus")}
-            className={`pb-2 px-2 font-bold text-lg transition-all border-b-2 ${activeTab === "meus" ? `border-slate-800 text-slate-800` : `border-transparent text-slate-400 hover:text-slate-600`}`}
-          >
-            Meus Cursos
-          </button>
-        </div>
-
-        {accent === "secondary" && (
-          <Button 
-            onClick={() => navigate("/professor/cursos/novo")}
-            className="bg-indigo-600 hover:bg-indigo-700 font-bold shadow-md shadow-indigo-200"
-          >
-            <Award className="w-4 h-4 mr-2" /> Criar Novo Curso
-          </Button>
-        )}
-      </div>
-
-      {/* GRID DE CURSOS */}
-      {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {[...Array(4)].map((_, i) => (
-            <div key={i} className="rounded-2xl bg-slate-100 h-80 animate-pulse border border-slate-200"></div>
-          ))}
-        </div>
-      ) : filteredCursos.length === 0 ? (
-        <div className="py-24 text-center bg-slate-50/50 rounded-3xl border border-dashed border-slate-200">
-          <GraduationCap className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-          <h3 className="text-lg font-bold text-slate-700">Nenhum curso encontrado</h3>
-          <p className="text-slate-500 mt-1">
-            {activeTab === "meus" ? "Você ainda não está matriculado em nenhum curso." : "Tente buscar por outro termo."}
+        <div className="relative z-20 h-full flex flex-col justify-center px-8 md:px-16 max-w-4xl">
+          <Badge className={`bg-${accent} text-white mb-4 w-fit`}>Novo Lançamento</Badge>
+          <h1 className="text-4xl md:text-6xl font-bold text-white mb-4 font-display">
+            Mestres da Produtividade
+          </h1>
+          <p className="text-white/80 text-lg md:text-xl mb-8 max-w-2xl line-clamp-3">
+            Descubra as técnicas mais avançadas para otimizar seu tempo e alcançar resultados extraordinários na sua vida pessoal e profissional.
           </p>
+          
+          <div className="flex flex-wrap items-center gap-4">
+            <Button size="lg" className="bg-white text-black hover:bg-white/90 gap-2 rounded-full px-8">
+              <Play className="w-5 h-5 fill-black" />
+              Começar Agora
+            </Button>
+            <Button size="lg" variant="outline" className="text-white border-white/30 hover:bg-white/10 rounded-full px-8 backdrop-blur-md">
+              Mais Informações
+            </Button>
+          </div>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {filteredCursos.map((curso) => (
-            <div 
-              key={curso.id} 
-              onClick={() => navigate(`${basePath}/${curso.id}`)}
-              className="bg-white rounded-2xl overflow-hidden border border-slate-200 hover:border-slate-300 hover:shadow-xl transition-all cursor-pointer group flex flex-col"
-            >
-              <div className="relative h-48 overflow-hidden">
-                <img src={curso.imagemCapa} alt={curso.titulo} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                
-                <div className="absolute top-3 left-3 flex gap-2">
-                  <span className="px-2 py-1 bg-white/90 backdrop-blur text-slate-800 text-[10px] font-bold uppercase tracking-wider rounded-md">
-                    {curso.categoria}
-                  </span>
-                </div>
+      </div>
 
-                <div className="absolute top-3 right-3">
-                  {curso.isGratis ? (
-                    <span className="px-3 py-1 bg-emerald-500 text-white font-black text-xs uppercase tracking-wider rounded-full shadow-sm">
-                      Grátis
-                    </span>
-                  ) : (
-                    <span className="px-3 py-1 bg-slate-900 text-white font-black text-xs rounded-full shadow-sm">
-                      R$ {curso.preco?.toFixed(2).replace('.', ',')}
-                    </span>
-                  )}
-                </div>
+      {/* Busca e Filtros */}
+      <div className="container mx-auto px-4 mt-8">
+        <div className="flex flex-col md:flex-row justify-between items-center gap-4 mb-12">
+          <div className="relative w-full md:w-96">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+            <Input 
+              placeholder="Buscar cursos, temas ou professores..." 
+              className="pl-10 glass-island border-white/20 rounded-full h-12"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+          
+          <div className="flex gap-2 w-full md:w-auto overflow-x-auto pb-2 md:pb-0 hide-scrollbar">
+            {['Todos', 'Tecnologia', 'Negócios', 'Design', 'Marketing'].map((tag) => (
+              <Badge 
+                key={tag} 
+                variant="outline" 
+                className="px-4 py-2 rounded-full cursor-pointer hover:bg-primary/10 hover:text-primary transition-colors whitespace-nowrap glass-card"
+              >
+                {tag}
+              </Badge>
+            ))}
+            <Button variant="ghost" size="icon" className="rounded-full shrink-0">
+              <Filter className="w-5 h-5" />
+            </Button>
+          </div>
+        </div>
 
-                {/* Overlay on hover */}
-                <div className="absolute inset-0 bg-slate-900/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                  <PlayCircle className="w-12 h-12 text-white drop-shadow-md" />
-                </div>
-
-                {accent === "secondary" && (
-                  <div className="absolute bottom-3 right-3 z-30 flex gap-2">
-                    <button 
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        navigate(`/professor/cursos/${curso.id}/editar`);
-                      }}
-                      className="p-2 bg-white/95 backdrop-blur hover:bg-indigo-650 hover:text-white text-slate-800 rounded-xl transition shadow-md"
-                      title="Editar Curso"
-                    >
-                      <Edit className="w-4 h-4" />
-                    </button>
-                    <button 
-                      onClick={async (e) => {
-                        e.stopPropagation();
-                        if (confirm("Tem certeza que deseja excluir este curso?")) {
-                          await cursosService.deletarCurso(curso.id);
-                          loadCatalog();
-                        }
-                      }}
-                      className="p-2 bg-white/95 backdrop-blur hover:bg-rose-650 hover:text-white text-rose-600 rounded-xl transition shadow-md"
-                      title="Excluir Curso"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                )}
+        {/* Carrosséis de Categorias */}
+        <div className="space-y-12">
+          {mockCategories.map((category) => (
+            <div key={category.id} className="space-y-4">
+              <div className="flex items-center justify-between px-2">
+                <h2 className="text-2xl font-bold font-display">{category.title}</h2>
+                <Button variant="ghost" className="text-muted-foreground hover:text-primary">
+                  Ver todos <ChevronRight className="w-4 h-4 ml-1" />
+                </Button>
               </div>
+              
+              <div className="flex gap-4 overflow-x-auto pb-6 pt-2 px-2 snap-x snap-mandatory hide-scrollbar">
+                {category.courses.map((course) => (
+                  <Card 
+                    key={course.id} 
+                    className="shrink-0 w-72 md:w-80 group cursor-pointer border-0 bg-transparent shadow-none snap-start"
+                    onClick={() => navigate(`${basePath}/${course.id}`)}
+                  >
+                    <div className="relative rounded-xl overflow-hidden aspect-video mb-3 shadow-lg">
+                      <img 
+                        src={course.image} 
+                        alt={course.title} 
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors duration-300" />
+                      
+                      {/* Play Button Overlay */}
+                      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/50">
+                          <Play className="w-6 h-6 text-white fill-white ml-1" />
+                        </div>
+                      </div>
 
-              <div className="p-5 flex flex-col flex-1">
-                <h3 className="font-bold text-slate-800 text-lg leading-tight mb-2 group-hover:text-blue-600 transition-colors line-clamp-2">
-                  {curso.titulo}
-                </h3>
-                
-                <p className="text-slate-500 text-sm line-clamp-2 mb-4 flex-1">
-                  {curso.descricao}
-                </p>
-
-                <div className="flex items-center gap-2 mb-4">
-                  {curso.instrutorAvatar ? (
-                    <img src={curso.instrutorAvatar} alt={curso.instrutor} className="w-6 h-6 rounded-full" />
-                  ) : (
-                    <div className="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center"><User className="w-3 h-3 text-slate-400" /></div>
-                  )}
-                  <span className="text-xs font-semibold text-slate-600">{curso.instrutor}</span>
-                </div>
-
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-500">
-                  <div className="flex items-center gap-1 text-amber-500">
-                    <Star className="w-4 h-4 fill-amber-500" /> {curso.rating}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Users className="w-4 h-4" /> {(curso.alunosInscritos / 1000).toFixed(1)}k
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Clock className="w-4 h-4" /> {curso.cargaHoraria}h
-                  </div>
-                </div>
+                      {/* Progress Bar for 'Continuar Assistindo' */}
+                      {course.progress > 0 && (
+                        <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-black/50">
+                          <div 
+                            className="h-full bg-primary" 
+                            style={{ width: `${course.progress}%` }}
+                          />
+                        </div>
+                      )}
+                    </div>
+                    
+                    <CardContent className="p-0 space-y-1">
+                      <h3 className="font-semibold text-lg line-clamp-1 group-hover:text-primary transition-colors">
+                        {course.title}
+                      </h3>
+                      
+                      <div className="flex items-center text-sm text-muted-foreground gap-3">
+                        <div className="flex items-center gap-1">
+                          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                          <span>{course.rating}</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5" />
+                          <span>{course.duration}</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <BookOpen className="w-3.5 h-3.5" />
+                          <span>12 aulas</span>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
               </div>
             </div>
           ))}
         </div>
-      )}
+      </div>
+      <style>{`
+        .hide-scrollbar::-webkit-scrollbar {
+          display: none;
+        }
+        .hide-scrollbar {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+      `}</style>
     </div>
   );
 }

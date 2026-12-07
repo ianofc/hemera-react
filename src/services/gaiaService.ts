@@ -4,10 +4,12 @@ const supabase: any = _supabase;
 
 export interface GaiaChat {
   id: string;
-  tipo: 'dm' | 'grupo' | 'ai_zios' | 'ai_iris' | 'ai_tas' | 'ai_mercurio' | 'ai_heimdall';
+  tipo: 'dm' | 'grupo' | 'turma' | 'disciplina' | 'ai_zios' | 'ai_iris' | 'ai_tas' | 'ai_mercurio' | 'ai_heimdall';
   titulo?: string;
   avatar_url?: string;
   created_at: string;
+  turma_id?: string;
+  subject_id?: string;
 }
 
 export interface GaiaMessage {
@@ -33,14 +35,12 @@ export const gaiaService = {
     const { data: user } = await supabase.auth.getUser();
     if (!user.user) throw new Error("Usuário não autenticado");
 
-    // Buscando todos os chats onde o usuário é membro
+    // Graças ao RLS atualizado, o Supabase já filtra automaticamente
+    // chats com associação direta (gaia_chat_members) e
+    // chats com associação implícita (via turma_id do aluno).
     const { data, error } = await supabase
       .from('gaia_chats')
-      .select(`
-        *,
-        gaia_chat_members!inner(profile_id)
-      `)
-      .eq('gaia_chat_members.profile_id', user.user.id)
+      .select('*')
       .order('updated_at', { ascending: false });
 
     if (error) throw error;

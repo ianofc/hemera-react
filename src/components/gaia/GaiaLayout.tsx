@@ -51,6 +51,8 @@ export function GaiaLayout() {
       case 'ai_mercurio': return <Zap className="text-amber-400 h-6 w-6" />;
       case 'ai_heimdall': return <Shield className="text-slate-300 h-6 w-6" />;
       case 'grupo': return <Users className="text-slate-400 h-6 w-6" />;
+      case 'turma': return <Users className="text-blue-400 h-6 w-6" />;
+      case 'disciplina': return <Layers className="text-orange-400 h-6 w-6" />;
       default: return <User className="text-slate-400 h-6 w-6" />;
     }
   };
